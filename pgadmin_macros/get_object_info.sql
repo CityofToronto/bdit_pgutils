@@ -72,7 +72,16 @@ SELECT
     r.rolname AS owner,
     pg_description.description AS obj_comment,
     pg_size_pretty(pg_total_relation_size(pg_class.oid)) AS total_relation_size_pretty,
-    pg_total_relation_size(pg_class.oid) AS total_relation_size
+    pg_total_relation_size(pg_class.oid) AS total_relation_size,
+    (SELECT string_agg(obj, ',' ORDER BY obj)
+    FROM (
+        SELECT obj_schema || '.' || obj_name AS obj
+        FROM dbadmin.get_recursive_dependencies (
+            pg_namespace.nspname::text || '.' || pg_class.relname::text,
+            'down'
+        )
+        EXCEPT SELECT pg_namespace.nspname::text || '.' || pg_class.relname::text
+    ) AS dep) AS dependents
 FROM pg_catalog.pg_namespace
 JOIN pg_catalog.pg_class
     ON pg_class.relnamespace = pg_namespace.oid
@@ -107,7 +116,8 @@ SELECT
     r.rolname AS owner,
     pg_description.description AS obj_comment,
     pg_size_pretty(pg_total_relation_size(pg_proc.oid)) AS total_relation_size_pretty,
-    pg_total_relation_size(pg_proc.oid) AS total_relation_size
+    pg_total_relation_size(pg_proc.oid) AS total_relation_size,
+    NULL AS dependents
 FROM pg_proc
 JOIN pg_namespace ON (pg_proc.pronamespace = pg_namespace.oid)
 JOIN pg_catalog.pg_roles r ON r.oid = pg_proc.proowner
