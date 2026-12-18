@@ -119,17 +119,18 @@ SELECT dbadmin.get_recursive_dependencies('miovision_validation.valid_legs_view'
 SELECT dbadmin.get_recursive_dependencies('miovision_validation.valid_legs_view', 'both')
 */
 
+
 DO $$
 BEGIN
 
 IF current_database() = 'bigdata' THEN
-    ALTER TABLE IF EXISTS dbadmin.deps_saved_ddl OWNER TO dbadmin;
-    GRANT ALL ON TABLE dbadmin.deps_saved_ddl TO dbadmin;
-    GRANT ALL ON TABLE dbadmin.deps_saved_ddl TO bdit_humans;
+    ALTER FUNCTION dbadmin.get_recursive_dependencies OWNER TO dbadmin;
+    GRANT ALL ON FUNCTION dbadmin.get_recursive_dependencies TO dbadmin;
+    GRANT EXECUTE ON FUNCTION dbadmin.get_recursive_dependencies TO bdit_humans;
 ELSIF current_database() = 'ptc' THEN
-    ALTER TABLE IF EXISTS dbadmin.deps_saved_ddl OWNER TO postgres;
-    GRANT ALL ON TABLE dbadmin.deps_saved_ddl TO postgres;
-    GRANT ALL ON TABLE dbadmin.deps_saved_ddl TO ptc_humans;
+    ALTER FUNCTION dbadmin.get_recursive_dependencies OWNER TO postgres;
+    GRANT ALL ON FUNCTION dbadmin.get_recursive_dependencies TO postgres;
+    GRANT EXECUTE ON FUNCTION dbadmin.get_recursive_dependencies TO ptc_humans;
 END IF;
 END
 $$;
